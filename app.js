@@ -63,13 +63,6 @@ return `
     --primary: #b8860b;
 }
 
-body.dark {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --text: #fff;
-    --primary: #fbbf24;
-}
-
 body {
     margin:0;
     font-family:Arial;
@@ -83,11 +76,6 @@ body {
     background:var(--primary);
     position:fixed;
     padding-top:20px;
-}
-
-.sidebar h3 {
-    text-align:center;
-    color:white;
 }
 
 .sidebar a {
@@ -121,66 +109,19 @@ button {
     border-radius:5px;
 }
 
-.toggle {
-    position:fixed;
-    right:20px;
-    top:15px;
-    background:white;
-    padding:6px 10px;
-    cursor:pointer;
-    border-radius:5px;
-}
-
 .footer {
     margin-top:40px;
     padding:20px;
     background:var(--card);
     border-radius:10px;
 }
-
-.footer-grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-    gap:20px;
-}
-
-.footer a {
-    color:var(--primary);
-    text-decoration:none;
-    display:block;
-}
-
-.footer small {
-    display:block;
-    text-align:center;
-    opacity:0.6;
-    margin-top:10px;
-}
-
-iframe {
-    width:100%;
-    border-radius:10px;
-}
-
-@media (max-width:768px) {
-    .sidebar {
-        width:100%;
-        height:auto;
-        position:relative;
-    }
-    .main {
-        margin-left:0;
-    }
-}
 </style>
 </head>
 
 <body>
 
-<div class="toggle" onclick="document.body.classList.toggle('dark')">🌙</div>
-
 <div class="sidebar">
-    <h3>🎨 ATOTEC ARTS</h3>
+    <h3 style="text-align:center;">🎨 ATOTEC</h3>
     <a href="/student">Dashboard</a>
     <a href="/student/courses">Courses</a>
     <a href="/student/videos">Videos</a>
@@ -195,37 +136,8 @@ iframe {
     ${content}
 
     <div class="footer">
-        <div class="footer-grid">
-
-            <div>
-                <h3>📍 Contact</h3>
-                <p>Email: aotec@aol.com</p>
-                <p>Phone: +267 72641954</p>
-            </div>
-
-            <div>
-                <h3>🌐 Social</h3>
-                <a href="https://facebook.com/theo.gontswe" target="_blank">Facebook</a>
-                <a href="https://wa.me/26772641954" target="_blank">WhatsApp</a>
-                <a href="https://www.youtube.com/@frankel_tuesday" target="_blank">YouTube</a>
-                <a href="https://tiktok.com/@theo.gontswe" target="_blank">TikTok</a>
-            </div>
-
-            <div>
-                <h3>📍 Location</h3>
-                <iframe height="150"
-                    src="https://www.google.com/maps/embed?pb=!1m18..."
-                    allowfullscreen>
-                </iframe>
-            </div>
-
-        </div>
-
-        <hr>
-
-        <small>© ${new Date().getFullYear()} ATOTEC SCHOOL OF ARTS. All Rights Reserved.</small>
+        <small>© ${new Date().getFullYear()} ATOTEC SCHOOL OF ARTS</small>
     </div>
-
 </div>
 
 </body>
@@ -234,8 +146,10 @@ iframe {
 }
 
 // ================= ROUTES =================
+
+// HOME
 app.get("/", (req, res) => {
-    res.send(layout("Home", `<div class="card">Welcome to ATOTEC SCHOOL OF ARTS 🎨</div>`));
+    res.send(layout("Home", `<div class="card">Welcome to ATOTEC 🎨</div>`));
 });
 
 // REGISTER
@@ -297,18 +211,18 @@ app.post("/login", async (req, res) => {
 
     if (user.role === "student") return res.redirect("/student");
     if (user.role === "parent") return res.redirect("/parent");
-    if (user.role === "admin") return res.redirect("/admin");
+    if (user.role === "admin") return res.redirect("/student");
 });
 
-// STUDENT DASHBOARD
+// STUDENT
 app.get("/student", requireLogin, async (req, res) => {
     const results = await Result.find({ email: req.session.user.email });
     const score = results.reduce((s, r) => s + r.score, 0);
 
-    res.send(layout("Student Dashboard", `
+    res.send(layout("Student", `
         <div class="card">
             Welcome ${req.session.user.name}<br>
-            Total Score: ${score}
+            Score: ${score}
         </div>
     `));
 });
@@ -317,11 +231,9 @@ app.get("/student", requireLogin, async (req, res) => {
 app.get("/student/courses", requireLogin, async (req, res) => {
     const courses = await Course.find();
 
-    let html = courses.map(c => `
-        <div class="card">
-            <b>${c.title}</b><br>${c.description}
-        </div>
-    `).join("");
+    let html = courses.map(c =>
+        `<div class="card"><b>${c.title}</b><br>${c.description}</div>`
+    ).join("");
 
     res.send(layout("Courses", html));
 });
@@ -348,7 +260,7 @@ app.get("/student/certificate", requireLogin, async (req, res) => {
     const total = results.reduce((s, r) => s + r.score, 0);
 
     if (total < 5) {
-        return res.send(layout("Certificate", `<div class="card">Not eligible yet</div>`));
+        return res.send(layout("Certificate", `<div class="card">Not eligible</div>`));
     }
 
     res.send(layout("Certificate", `
@@ -373,7 +285,7 @@ app.get("/parent", requireLogin, async (req, res) => {
         html += `<div class="card">${s.name} - ${score}</div>`;
     }
 
-    res.send(layout("Parent Dashboard", html));
+    res.send(layout("Parent", html));
 });
 
 // LEADERBOARD
